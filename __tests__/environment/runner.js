@@ -8,7 +8,7 @@
 
 require('dotenv').config()
 
-const TestRunner = require('jest-runner')
+const { default: TestRunner } = require('jest-runner')
 
 const TestBrowser = process.env.TEST_BROWSER
 const TestEnvironment = process.env.TEST_ENVIRONMENT

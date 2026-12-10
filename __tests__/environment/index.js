@@ -1,6 +1,6 @@
 require('dotenv').config()
 const path = require('path')
-const NodeEnvironment = require('jest-environment-node')
+const { TestEnvironment: NodeEnvironment } = require('jest-environment-node')
 const testTarget = process.env.TEST_TARGET
 const clientRegistrationToken = process.env.CLIENT_REGISTRATION_TOKEN
 const idRealmName = process.env.ID_REALM_NAME
