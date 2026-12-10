@@ -81,7 +81,23 @@ class TokenExpiredError extends RequestError {
     this.name = 'TokenExpiredError'
   }
 }
- 
+
+/**
+ * An error response from the Agents or Tools API of the Identity Service.
+ *
+ * `status` is the HTTP status. `code` is the API's error code, the `error` field of the
+ * response body, when the service sent one.
+ */
+class AgentsApiError extends RequestError {
+  constructor(response, message, code) {
+    super(response, message)
+
+    this.name = 'AgentsApiError'
+    this.status = response.status
+    this.code = code
+  }
+}
+
 module.exports = {
   IdentityLockedError,
   InvalidCredentials,
@@ -91,4 +107,5 @@ module.exports = {
   SessionExpiredError,
   ClockDriftError,
   TokenExpiredError,
+  AgentsApiError,
 }
