@@ -8,7 +8,7 @@ const { AgentsApiError } = require('../types/errors/identity')
 const { RequestError } = require('../types/errors/general')
 
 const apiUrl = 'https://api.example.com'
-const base = `${apiUrl}/v1/identity/admin/realm/acme`
+const base = `${apiUrl}/v1/identity/agents/realm/acme`
 
 function respond(status, body, statusText = '') {
   const text =
@@ -71,7 +71,7 @@ describe('AgentsClient', () => {
 
     const call = lastCall()
     expect(call.url).toBe(
-      `${apiUrl}/v1/identity/admin/realm/Acme%20Realm/agents?first=20&max=10`
+      `${apiUrl}/v1/identity/agents/realm/Acme%20Realm/agents?first=20&max=10`
     )
     expect(call.headers.Authorization).toBe('Bearer token-2')
   })
