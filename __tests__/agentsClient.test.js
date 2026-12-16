@@ -310,4 +310,92 @@ describe('SDK exports', () => {
     expect(lastCall().url).toBe(`${base}/agents?first=0&max=100`)
     expect(lastCall().headers.Authorization).toBe('Bearer token-3')
   })
+  describe('agent enrollment management', () => {
+    it('adds and removes one permission', async () => {
+      respond(200, { tool_servers: [], pending_approval: [] })
+      await client.addAgentPermissions('agent-a', ['calendar:read'])
+      let call = lastCall()
+      expect(call.url).toBe(`${base}/agents/agent-a/permissions`)
+      expect(call.method).toBe('POST')
+      expect(JSON.parse(call.body)).toEqual({ permissions: ['calendar:read'] })
+
+      respond(204)
+      await client.removeAgentPermission('agent-a', 'calendar:read')
+      call = lastCall()
+      expect(call.url).toBe(
+        `${base}/agents/agent-a/permissions/calendar%3Aread`
+      )
+      expect(call.method).toBe('DELETE')
+    })
+
+    it('manages applications', async () => {
+      respond(200, { applications: [{ application_id: 'teambots' }] })
+      await expect(client.listApplications()).resolves.toEqual([
+        { application_id: 'teambots' },
+      ])
+      expect(lastCall().url).toBe(`${base}/applications`)
+
+      respond(201, { application_id: 'teambots' })
+      await client.createApplication({
+        application_id: 'teambots',
+        allowed_profiles: ['baseline'],
+        login_client_ids: ['teambots-web'],
+      })
+      expect(lastCall().method).toBe('POST')
+      expect(JSON.parse(lastCall().body).login_client_ids).toEqual([
+        'teambots-web',
+      ])
+
+      respond(200, { application_id: 'teambots' })
+      await client.updateApplication('teambots', { status: 'disabled' })
+      expect(lastCall().url).toBe(`${base}/applications/teambots`)
+      expect(lastCall().method).toBe('PATCH')
+
+      respond(204)
+      await client.disableApplication('teambots')
+      expect(lastCall().method).toBe('DELETE')
+    })
+
+    it('manages attesters', async () => {
+      respond(200, { attesters: [] })
+      await client.listAttesters()
+      expect(lastCall().url).toBe(`${base}/attesters`)
+
+      respond(201, { attester_id: 'kasm-vm-1' })
+      await client.createAttester({
+        attester_id: 'kasm-vm-1',
+        kind: 'docker-host',
+        jwks: { keys: [] },
+      })
+      expect(lastCall().method).toBe('POST')
+
+      respond(200, { flagged_agents: [], suspended_agents: [] })
+      await client.revokeAttester('kasm-vm-1', { suspendAgents: true })
+      expect(lastCall().url).toBe(
+        `${base}/attesters/kasm-vm-1?suspend_agents=true`
+      )
+      expect(lastCall().method).toBe('DELETE')
+    })
+
+    it('lists, reads and revokes enrollments', async () => {
+      respond(200, { enrollments: [{ enrollment_id: 7 }] })
+      await expect(
+        client.listEnrollments({ state: 'pending', agentId: 'agent-a' })
+      ).resolves.toEqual([{ enrollment_id: 7 }])
+      const url = new URL(lastCall().url)
+      expect(url.pathname).toBe(
+        '/v1/identity/agents/realm/acme/agents/enrollments'
+      )
+      expect(url.searchParams.get('state')).toBe('pending')
+      expect(url.searchParams.get('agent_id')).toBe('agent-a')
+
+      respond(200, { enrollment_id: 7 })
+      await client.getEnrollment(7)
+      expect(lastCall().url).toBe(`${base}/agents/enrollments/7`)
+
+      respond(204)
+      await client.revokeEnrollment(7)
+      expect(lastCall().method).toBe('DELETE')
+    })
+  })
 })
