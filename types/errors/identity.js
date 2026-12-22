@@ -77,7 +77,7 @@ class ClockDriftError extends RequestError {
 class TokenExpiredError extends RequestError {
   constructor(...params) {
     super(...params)
- 
+
     this.name = 'TokenExpiredError'
   }
 }
@@ -98,6 +98,24 @@ class AgentsApiError extends RequestError {
   }
 }
 
+/**
+ * An agent enrollment the SDK refused before or between requests to Identity Service: the
+ * authorization details break a request body rule (`code` is `invalid_enrollment_details` and
+ * `field` names the member), or IMS already has the agent and the caller does not own it
+ * (`code` is `agent_conflict_unowned`, status 409, and `cause` is the IMS error).
+ */
+class AgentEnrollmentError extends GeneralError {
+  constructor(message, { code, status, field, cause } = {}) {
+    super(message)
+
+    this.name = 'AgentEnrollmentError'
+    this.code = code
+    this.status = status
+    this.field = field
+    this.cause = cause
+  }
+}
+
 module.exports = {
   IdentityLockedError,
   InvalidCredentials,
@@ -108,4 +126,5 @@ module.exports = {
   ClockDriftError,
   TokenExpiredError,
   AgentsApiError,
+  AgentEnrollmentError,
 }

@@ -8,6 +8,12 @@ const AgentEnrollmentClient = require('../lib/identity/agentEnrollmentClient')
 const { AgentsApiError } = require('../types/errors/identity')
 
 const apiUrl = 'https://api.example.com'
+const validDetails = {
+  application_id: 'teambots',
+  tenant_id: 'org-1',
+  agent_id: 'agent-planner',
+  assurance_profile: 'baseline',
+}
 const issuer = `${apiUrl}/v1/identity/agents/realm/acme`
 const metadata = {
   issuer,
@@ -121,6 +127,7 @@ describe('AgentEnrollmentClient', () => {
       privateKey: privateJwk,
       details: {
         application_id: 'teambots',
+        tenant_id: 'org-1',
         agent_id: 'agent-planner',
         assurance_profile: 'high_assurance_workload',
         attester_id: 'kasm-vm-1',
@@ -149,6 +156,7 @@ describe('AgentEnrollmentClient', () => {
       {
         type: 'urn:tozny:agent_enrollment',
         application_id: 'teambots',
+        tenant_id: 'org-1',
         agent_id: 'agent-planner',
         assurance_profile: 'high_assurance_workload',
         attester_id: 'kasm-vm-1',
@@ -168,7 +176,7 @@ describe('AgentEnrollmentClient', () => {
         subjectToken: 'secret-sponsor-token',
         clientId: 'teambots',
         privateKey: privateJwk,
-        details: { application_id: 'teambots' },
+        details: validDetails,
       })
       .catch((e) => e)
     expect(failure).toBeInstanceOf(AgentsApiError)
@@ -182,15 +190,15 @@ describe('AgentEnrollmentClient', () => {
 
   it('needs client credentials and a sponsor token', async () => {
     const client = new AgentEnrollmentClient(apiUrl, 'acme')
-    await expect(client.exchangeSponsorToken({ details: {} })).rejects.toThrow(
-      /subjectToken/
-    )
+    await expect(
+      client.exchangeSponsorToken({ details: validDetails })
+    ).rejects.toThrow(/subjectToken/)
     respond(200, metadata)
     await expect(
       client.exchangeSponsorToken({
         subjectToken: 's',
         clientId: 'teambots',
-        details: {},
+        details: validDetails,
       })
     ).rejects.toThrow(/clientAssertion/)
   })
